@@ -2,122 +2,450 @@
 <html lang="pt-BR">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CDI animado</title>
-    <link href="https://fonts.googleapis.com/css2?family=Droid+Serif&display=swap" rel="stylesheet">
-    <link href="https://fonts.cdnfonts.com/css/chunkfive" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Empório da Torre | Cartão Digital Interativo</title>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <!-- Animate.css -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #261611 0%, #110d0c 80%);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Vídeo de fundo */
+    #bgVideo {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -3;
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(17, 13, 12, 0.75) 0%, rgba(13, 10, 9, 0.9) 100%);
+      z-index: -2;
+    }
+
+    /* Luzes difusas temáticas (Laranja Empório / Brasa) */
+    .blur-light {
+      position: fixed;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.42;
+      z-index: -1;
+      pointer-events: none;
+      animation: floatLight 9s ease-in-out infinite alternate;
+    }
+
+    .light-orange {
+      background: #ff7300;
+      top: -40px;
+      left: -50px;
+    }
+
+    .light-amber {
+      background: #ffaa00;
+      bottom: -40px;
+      right: -50px;
+      animation-delay: 2.5s;
+    }
+
+    @keyframes floatLight {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(30px, 25px) scale(1.15); }
+    }
+
+    /* Cartão principal */
+    .cdi-card {
+      max-width: 430px;
+      width: 100%;
+      background: rgba(22, 17, 15, 0.74);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 115, 0, 0.24);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), inset 0 0 20px rgba(255, 115, 0, 0.05);
+    }
+
+    /* Faixa superior temática */
+    .tower-trim {
+      height: 6px;
+      background: linear-gradient(90deg, #ff7300 0%, #ffaa00 50%, #ff7300 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Logo com fundo claro suave para manter o contraste da torre e do texto escuro */
+    .logo-wrap {
+      max-width: 240px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 18px;
+      border: 2px solid rgba(255, 115, 0, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      animation: floatLogo 4.5s ease-in-out infinite;
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Botões interativos */
+    .btn-cdi {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 13px 18px;
+      font-weight: 600;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, opacity 0.22s ease;
+    }
+
+    .btn-cdi:hover {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 12px 26px rgba(255, 115, 0, 0.2);
+    }
+
+    .btn-cdi:active {
+      transform: scale(0.98);
+    }
+
+    /* Estado de loading */
+    .is-loading {
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* Botão principal em destaque (WhatsApp) */
+    .btn-emporio-primary {
+      background: linear-gradient(135deg, #ff7300, #d94a00);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .btn-emporio-primary:hover {
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(255, 115, 0, 0.38);
+    }
+
+    /* Brilho deslizante no botão principal */
+    .btn-emporio-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      transform: skewX(-25deg);
+      animation: shine 3.6s infinite;
+    }
+
+    @keyframes shine {
+      0% { left: -75%; }
+      32%, 100% { left: 135%; }
+    }
+
+    /* Botões de vidro com borda âmbar */
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 115, 0, 0.22);
+      color: #fff;
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 115, 0, 0.48);
+      color: #fff;
+    }
+
+    .icon-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.15);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    /* Atrasos escalonados */
+    .delay-1 { animation-delay: 0.10s; }
+    .delay-2 { animation-delay: 0.20s; }
+    .delay-3 { animation-delay: 0.30s; }
+    .delay-4 { animation-delay: 0.40s; }
+  </style>
 </head>
 
 <body>
+  <!-- Vídeo de fundo -->
+  <video autoplay muted loop playsinline id="bgVideo">
+    <source src="./bg/bg-pizzaria.mp4" type="video/mp4">
+  </video>
+  <div class="bg-overlay"></div>
 
-    <!--<style>
-        .construction-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: rgba(15, 15, 15, 0.95);
-            backdrop-filter: blur(8px);
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 99999; /* Garante que fique acima de tudo */
-            font-family: 'Droid Serif', serif;
-            text-align: center;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-        .construction-overlay i {
-            font-size: 5rem;
-            color: #ffc107; /* Amarelo de construção */
-            margin-bottom: 20px;
-            animation: spin-icon 4s linear infinite;
-        }
-        .construction-overlay h2 {
-            font-size: 1.8rem;
-            line-height: 1.4;
-            animation: pulse-text 1.5s infinite alternate;
-        }
-        .construction-overlay p {
-            font-size: 1.2rem;
-            margin-top: 10px;
-            opacity: 0.8;
-            font-family: sans-serif;
-        }
-        @keyframes spin-icon {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        @keyframes pulse-text {
-            0% { opacity: 0.7; }
-            100% { opacity: 1; }
-        }
-    </style>
-    
-    <div class="construction-overlay">
-        <i class="bi bi-gear-wide-connected"></i>
-        <h2>Cartão Digital em Desenvolvimento</h2>
-        <p>Em breve estará disponível.</p>
-    </div>-->
+  <!-- Luzes de fundo temáticas -->
+  <div class="blur-light light-orange"></div>
+  <div class="blur-light light-amber"></div>
 
-    <div class="logo">
-        <img src="./logo.png" alt="logo">
+  <!-- Container Bootstrap -->
+  <main class="container min-vh-100 d-flex align-items-center justify-content-center py-4 px-3">
+    <section class="cdi-card animate__animated animate__fadeIn">
+      <div class="tower-trim"></div>
+
+      <div class="p-4 text-center">
+        <!-- Logo Empório da Torre -->
+        <div class="logo-wrap mb-3 animate__animated animate__zoomIn">
+          <img
+            src="./logo.png"
+            alt="Empório da Torre Delivery"
+            onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('d-none');"
+          >
+          <div id="logoFallback" class="d-none py-2 text-dark">
+            <i class="fas fa-chess-rook fa-2x mb-1" style="color: #ff7300;"></i>
+            <h2 class="h5 fw-bold text-uppercase mb-0">Empório da Torre</h2>
+            <small class="text-muted">Delivery</small>
+          </div>
+        </div>
+
+        <!-- Subtítulo -->
+        <p class="text-white-50 small mb-4 animate__animated animate__fadeInDown">
+          <span class="text-warning"><i class="fas fa-fire-burner me-1"></i> Pizzaria & Delivery</span> • Praia do Forte, BA
+        </p>
+
+        <!-- Links enviados -->
+        <div class="d-grid gap-3 text-start">
+          <!-- WhatsApp -->
+          <a
+            href="https://wa.me/5571997116901?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido%20no%20Emp%C3%B3rio%20da%20Torre."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-cdi btn-emporio-primary d-flex align-items-center justify-content-between animate__animated animate__fadeInUp delay-1"
+            data-loading-link
+          >
+            <span class="d-flex align-items-center gap-3">
+              <span class="icon-badge"><i class="fab fa-whatsapp"></i></span>
+              <span>
+                <span class="d-block lh-sm text-uppercase">WhatsApp</span>
+                <small class="fw-normal opacity-75">(71) 99711-6901</small>
+              </span>
+            </span>
+            <span class="btn-arrow"><i class="fas fa-chevron-right opacity-75"></i></span>
+            <span class="spinner-border spinner-border-sm d-none btn-spinner" role="status" aria-label="Carregando"></span>
+          </a>
+
+          <!-- Instagram -->
+          <a
+            href="https://www.instagram.com/emporiodatorrepf"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-cdi btn-glass d-flex align-items-center justify-content-between animate__animated animate__fadeInUp delay-2"
+            data-loading-link
+          >
+            <span class="d-flex align-items-center gap-3">
+              <span class="icon-badge text-warning"><i class="fab fa-instagram"></i></span>
+              <span>
+                <span class="d-block lh-sm text-uppercase">Nosso Insta</span>
+                <small class="fw-normal text-white-50">@emporiodatorrepf</small>
+              </span>
+            </span>
+            <span class="btn-arrow"><i class="fas fa-chevron-right text-white-50"></i></span>
+            <span class="spinner-border spinner-border-sm text-warning d-none btn-spinner" role="status" aria-label="Carregando"></span>
+          </a>
+
+          <!-- Localização -->
+          <a
+            href="https://www.google.com/maps/search/Emp%C3%B3rio%20da%20Torre/@-12.555536270141602,-38.02592849731445,17z?hl=pt-BR"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-cdi btn-glass d-flex align-items-center justify-content-between animate__animated animate__fadeInUp delay-3"
+            data-loading-link
+          >
+            <span class="d-flex align-items-center gap-3">
+              <span class="icon-badge text-info"><i class="fas fa-map-location-dot"></i></span>
+              <span>
+                <span class="d-block lh-sm text-uppercase">Localização</span>
+                <small class="fw-normal text-white-50">Ver rota no Google Maps</small>
+              </span>
+            </span>
+            <span class="btn-arrow"><i class="fas fa-chevron-right text-white-50"></i></span>
+            <span class="spinner-border spinner-border-sm text-info d-none btn-spinner" role="status" aria-label="Carregando"></span>
+          </a>
+        </div>
+
+        <!-- Ações rápidas (Salvar Contato + Compartilhar) -->
+        <div class="row g-2 mt-3 animate__animated animate__fadeInUp delay-4">
+          <div class="col-6">
+            <button type="button" id="btnSalvarContato" class="btn btn-outline-light btn-sm w-100 rounded-pill py-2">
+              <span class="btn-label">
+                <i class="fas fa-address-book me-1"></i> Salvar Contato
+              </span>
+              <span class="btn-loading d-none">
+                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                Salvando...
+              </span>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" id="btnCompartilhar" class="btn btn-outline-light btn-sm w-100 rounded-pill py-2">
+              <span class="btn-label">
+                <i class="fas fa-share-nodes me-1"></i> Compartilhar
+              </span>
+              <span class="btn-loading d-none">
+                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                Abrindo...
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rodapé -->
+        <p class="text-white-50 small mt-4 mb-0" style="font-size: 0.78rem;">
+          <i class="fas fa-hand-pointer me-1 text-warning"></i> Toque em um botão para interagir
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast de Notificação -->
+  <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+    <div id="liveToast" class="toast align-items-center text-bg-dark border border-secondary" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div id="toastMsg" class="toast-body small"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button>
+      </div>
     </div>
+  </div>
 
-    <div class="blur-light light1"></div>
-    <div class="blur-light light2"></div>
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <div class="content">
-        <div class="link-container">
-            <i id="icon-wp" class="fab fa-whatsapp fa" style="color: #fff;"></i>
-            <a href="#" target="_blank" style="margin-right: 10px;">Whatsapp</a>
-        </div>
+  <script>
+    const toastEl = document.getElementById('liveToast');
+    const toastMsg = document.getElementById('toastMsg');
+    const toast = new bootstrap.Toast(toastEl, { delay: 2500 });
 
-        <div class="link-container">
-            <i id="icon-ig" class="fab fa-instagram fa" style="color: #fff;"></i>
-            <a href="#" target="_blank">Nosso insta</a>
-        </div>
+    function avisar(texto) {
+      toastMsg.textContent = texto;
+      toast.show();
+    }
 
-        <div class="link-container">
-            <i id="icon-lc" class="fas fa-map-marker-alt" style="color: #fff;"></i>
-            <a href="" target="_blank">Localização</a>
-        </div>
+    function setButtonLoading(btn, isLoading) {
+      btn.disabled = isLoading;
+      btn.classList.toggle('is-loading', isLoading);
+      btn.querySelector('.btn-label').classList.toggle('d-none', isLoading);
+      btn.querySelector('.btn-loading').classList.toggle('d-none', !isLoading);
+    }
 
-        <div class="link-container">
-            <i id="icon-pd" class="fas fa-receipt" style="color: #fff;"></i>
-            <a href=""
-                target="_blank">Peça aqui</a>
-        </div>
+    function setLinkLoading(link, isLoading) {
+      link.classList.toggle('is-loading', isLoading);
+      link.setAttribute('aria-busy', String(isLoading));
+      link.querySelector('.btn-arrow').classList.toggle('d-none', isLoading);
+      link.querySelector('.btn-spinner').classList.toggle('d-none', !isLoading);
+    }
 
-        <div class="link-container">
-            <i id="icon-pd" class="fa-solid fa-star" style="color: #fff;"></i>
-            <a href=""
-                target="_blank">Nos avalie</a>
-        </div>
+    function limparLinksLoading() {
+      document.querySelectorAll('[data-loading-link]').forEach(link => {
+        clearTimeout(link._loadingTimer);
+        setLinkLoading(link, false);
+      });
+    }
 
-    </div>
+    document.querySelectorAll('[data-loading-link]').forEach(link => {
+      link.addEventListener('click', () => {
+        setLinkLoading(link, true);
+        clearTimeout(link._loadingTimer);
+        link._loadingTimer = setTimeout(() => setLinkLoading(link, false), 1600);
+      });
+    });
 
-    <div class="boas-praticas">
-        <a href="#">Boas práticas</a>
-        <i class="fas fa-hand-pointer"></i>
-    </div>
+    window.addEventListener('pageshow', limparLinksLoading);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) limparLinksLoading();
+    });
 
-    <video autoplay muted loop playsinline id="bgVideo">
-        >
-        <source src="./bg/bg-pizzaria.mp4" type="video/mp4">
-        Seu navegador não suporta vídeos em HTML5.
-    </video>
+    // Salvar Contato (.vcf)
+    const btnSalvar = document.getElementById('btnSalvarContato');
+    btnSalvar.addEventListener('click', () => {
+      setButtonLoading(btnSalvar, true);
 
-    <script src="./script.js"></script>
+      setTimeout(() => {
+        const vcard = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          'FN:Empório da Torre',
+          'ORG:Empório da Torre Delivery',
+          'TEL;TYPE=CELL,VOICE:+5571997116901',
+          'URL:https://www.instagram.com/emporiodatorrepf',
+          'ADR;TYPE=WORK:;;Praia do Forte;Mata de Sao Joao;BA;;Brasil',
+          'END:VCARD'
+        ].join('\n');
+
+        const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Emporio-da-Torre.vcf';
+        a.click();
+        URL.revokeObjectURL(url);
+
+        setButtonLoading(btnSalvar, false);
+        avisar('Contato do Empório da Torre salvo na agenda!');
+      }, 450);
+    });
+
+    // Compartilhar Cartão
+    const btnCompartilhar = document.getElementById('btnCompartilhar');
+    btnCompartilhar.addEventListener('click', async () => {
+      setButtonLoading(btnCompartilhar, true);
+
+      const dados = {
+        title: 'Empório da Torre',
+        text: 'Confira o Cartão Digital do Empório da Torre!',
+        url: window.location.href
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(dados);
+        } else {
+          await new Promise(resolve => setTimeout(resolve, 350));
+          await navigator.clipboard.writeText(window.location.href);
+          avisar('Link copiado! Agora é só colar e enviar.');
+        }
+      } catch (_) {
+        // Cancelado pelo usuário
+      } finally {
+        setButtonLoading(btnCompartilhar, false);
+      }
+    });
+  </script>
 </body>
 
 </html>
